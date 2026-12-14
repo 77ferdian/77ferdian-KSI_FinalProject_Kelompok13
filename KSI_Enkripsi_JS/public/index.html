@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Enkripsi dan Dekripsi Pesan</title>
+<style>
+:root{--bg:#EDF1F5;--panel:#fff;--ink:#16213A;--muted:#55627A;--line:#C9D2DE;--weak:#B8322A;--weak-bg:#FBEAE8;--strong:#17734F;--strong-bg:#E5F4EC;--accent:#2D4F9E;
+--sans:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Mono",Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px}
+.warn{background:#FFF4D6;border:1px solid #E4C25A;border-radius:8px;padding:10px 14px;margin-bottom:20px;font-size:.95rem}
+nav{display:flex;gap:6px;margin-bottom:-1px;flex-wrap:wrap}
+nav button{font:inherit;padding:10px 16px;border:1px solid var(--line);border-bottom:none;background:#DDE4EC;color:var(--ink);border-radius:8px 8px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--panel);font-weight:600}
+nav button .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:22px;border-left-width:6px}
+section.weak{border-left-color:var(--weak)}section.strong{border-left-color:var(--strong)}section.neutral{border-left-color:var(--accent)}
+section[hidden]{display:none}
+h2{font-size:1.15rem;margin:0 0 4px}h3{font-size:1rem;margin:22px 0 8px}
+p.note{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.95rem}
+textarea,input{width:100%;font:inherit;padding:9px 11px;border:1px solid #9AA7BA;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+textarea.mono,.out{font-family:var(--mono);font-size:.88rem}
+input[type=number]{width:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button.act{font:inherit;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid transparent;cursor:pointer;color:#fff;background:var(--accent)}
+.weak button.act{background:var(--weak)}.strong button.act{background:var(--strong)}
+button.alt{background:#fff;color:var(--ink);border-color:#9AA7BA}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7FA6F0;outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.out{margin-top:14px;padding:11px 13px;border-radius:6px;background:#F3F5F8;border:1px solid var(--line);white-space:pre-wrap;word-break:break-all;min-height:0}
+.out:empty{display:none}
+.out.ok{background:var(--strong-bg);border-color:#9BD2B6}.out.bad{background:var(--weak-bg);border-color:#E3A29D}
+.out strong{font-family:var(--sans)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#EEF2F7}
+td.k{font-family:var(--mono)}
+.l{color:var(--strong);font-weight:700}.g{color:var(--weak);font-weight:700}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-family:var(--mono);font-size:.78rem}
+.parts span{padding:5px 8px;border-radius:5px;background:#EEF2F7;border:1px solid var(--line);word-break:break-all}
+.parts b{font-family:var(--sans);display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+@media (max-width:520px){h1{font-size:1.5rem}section{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo Enkripsi dan Dekripsi Pesan</h1>
+  <p class="sub">Final Project KSI &ndash; membandingkan sandi Caesar (lemah) dengan AES-256-GCM (modern).</p>
+  <div class="warn"><strong>Hanya untuk belajar.</strong> Demo ini bukan untuk mengamankan data penting. Gunakan pesan dan kata sandi contoh, bukan data pribadi atau akun asli.</div>
+
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="caesar"><span class="dot" style="background:var(--weak)"></span>Caesar (lemah)</button>
+    <button role="tab" aria-selected="false" data-tab="aes"><span class="dot" style="background:var(--strong)"></span>AES-256-GCM (kuat)</button>
+    <button role="tab" aria-selected="false" data-tab="uji"><span class="dot" style="background:var(--accent)"></span>Pengujian</button>
+  </nav>
+
+  <section id="caesar" class="weak" role="tabpanel">
+    <h2>Sandi Caesar</h2>
+    <p class="note">Setiap huruf digeser sejauh kunci. Hanya ada 25 kunci yang mungkin, jadi mudah dipecahkan.</p>
+    <label for="c-teks">Teks</label>
+    <textarea id="c-teks">Besok jam 10 kita bertemu di kampus untuk tugas kelompok.</textarea>
+    <label for="c-kunci">Kunci (1&ndash;25)</label>
+    <input id="c-kunci" type="number" min="1" max="25" value="3">
+    <div class="row">
+      <button class="act" id="c-enk">Enkripsi</button>
+      <button class="act" id="c-dek">Dekripsi</button>
+      <button class="act alt" id="c-bf">Pecahkan tanpa kunci</button>
+    </div>
+    <div class="out" id="c-out" aria-live="polite"></div>
+    <div id="c-bf-out"></div>
+  </section>
+
+  <section id="aes" class="strong" role="tabpanel" hidden>
+    <h2>AES-256-GCM</h2>
+    <p class="note">Kunci diturunkan dari kata sandi (PBKDF2, 600.000 iterasi, salt acak). GCM menjaga kerahasiaan dan mendeteksi perubahan data.</p>
+    <label for="a-teks">Pesan</label>
+    <textarea id="a-teks">Besok jam 10 kita bertemu di kampus untuk tugas kelompok.</textarea>
+    <label for="a-sandi">Kata sandi contoh</label>
+    <input id="a-sandi" type="text" value="KataSandiContoh#2026" autocomplete="off">
+    <div class="row"><button class="act" id="a-enk">Enkripsi</button></div>
+    <div class="out" id="a-out" aria-live="polite"></div>
+    <div id="a-parts"></div>
+
+    <h3>Dekripsi token</h3>
+    <label for="a-token">Token terenkripsi</label>
+    <textarea id="a-token" class="mono" placeholder="Hasil enkripsi akan terisi otomatis di sini"></textarea>
+    <label for="a-sandi2">Kata sandi</label>
+    <input id="a-sandi2" type="text" value="KataSandiContoh#2026" autocomplete="off">
+    <div class="row">
+      <button class="act" id="a-dek">Dekripsi</button>
+      <button class="act alt" id="a-ubah">Ubah 1 karakter token</button>
+      <button class="act alt" id="a-salah">Pakai sandi salah</button>
+    </div>
+    <div class="out" id="a-dek-out" aria-live="polite"></div>
+  </section>
+
+  <section id="uji" class="neutral" role="tabpanel" hidden>
+    <h2>Pengujian otomatis</h2>
+    <p class="note">12 pengujian pada kondisi normal, bermasalah, dan setelah kontrol diterapkan. Prosesnya sekitar 1&ndash;3 detik.</p>
+    <div class="row"><button class="act" id="u-run">Jalankan pengujian</button></div>
+    <div class="out" id="u-sum" aria-live="polite"></div>
+    <div id="u-tab"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+function tampil(el, cls, html) { el.className = 'out ' + cls; el.innerHTML = html; }
+async function jalan(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { alert('Server tidak dapat dihubungi. Pastikan "node server.js" masih berjalan.'); }
+  btn.disabled = false;
+}
+
+// Tab
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach((x) => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section').forEach((s) => { s.hidden = s.id !== b.dataset.tab; });
+}));
+
+// Caesar
+const cBody = () => ({ teks: $('c-teks').value, kunci: Number($('c-kunci').value) });
+for (const [id, url, label] of [['c-enk', '/api/caesar/enkripsi', 'Teks sandi'], ['c-dek', '/api/caesar/dekripsi', 'Pesan asli']]) {
+  $(id).onclick = () => jalan($(id), async () => {
+    $('c-bf-out').innerHTML = '';
+    const r = await api(url, cBody());
+    r.ok ? tampil($('c-out'), '', `<strong>${label}:</strong> ${esc(r.hasil)}`) : tampil($('c-out'), 'bad', esc(r.error));
+  });
+}
+$('c-bf').onclick = () => jalan($('c-bf'), async () => {
+  const r = await api('/api/caesar/bruteforce', { teks: $('c-teks').value });
+  if (!r.ok) return tampil($('c-out'), 'bad', esc(r.error));
+  tampil($('c-out'), 'bad', '<strong>Dipecahkan tanpa kunci.</strong> Penyerang hanya perlu mencoba 25 kemungkinan; kandidat teratas di bawah.');
+  $('c-bf-out').innerHTML = '<table><tr><th>Kunci</th><th>Kandidat pesan</th><th>Kata dikenali</th></tr>' +
+    r.kandidat.map((k) => `<tr><td class="k">${k.kunci}</td><td>${esc(k.kandidat)}</td><td>${k.skor}</td></tr>`).join('') + '</table>';
+});
+
+// AES
+$('a-enk').onclick = () => jalan($('a-enk'), async () => {
+  const r = await api('/api/aes/enkripsi', { teks: $('a-teks').value, sandi: $('a-sandi').value });
+  if (!r.ok) { $('a-parts').innerHTML = ''; return tampil($('a-out'), 'bad', esc(r.error)); }
+  tampil($('a-out'), 'ok', `<strong>Token terenkripsi:</strong>\n${esc(r.token)}`);
+  $('a-token').value = r.token;
+  const d = r.detail;
+  $('a-parts').innerHTML = '<div class="parts">' + [['iv / nonce (12 B)', d.nonce],
+    ['ciphertext', d.ciphertext], ['tag autentikasi (16 B)', d.tag]].map(([n, v]) => `<span><b>${n}</b>${esc(v)}</span>`).join('') + '</div>';
+});
+$('a-dek').onclick = () => jalan($('a-dek'), async () => {
+  const r = await api('/api/aes/dekripsi', { token: $('a-token').value, sandi: $('a-sandi2').value });
+  if (r.ok) tampil($('a-dek-out'), 'ok', `<strong>Berhasil.</strong> Pesan asli: ${esc(r.hasil)}`);
+  else tampil($('a-dek-out'), 'bad', `<strong>Ditolak.</strong> ${esc(r.error)}`);
+});
+$('a-ubah').onclick = () => {
+  const t = $('a-token').value.trim();
+  if (t.length < 10) return tampil($('a-dek-out'), 'bad', 'Enkripsi pesan dulu agar ada token yang bisa diubah.');
+  const i = t.length >> 1;
+  $('a-token').value = t.slice(0, i) + (t[i] !== 'A' ? 'A' : 'B') + t.slice(i + 1);
+  tampil($('a-dek-out'), '', 'Satu karakter token sudah diubah. Klik Dekripsi untuk melihat hasilnya.');
+};
+$('a-salah').onclick = () => { $('a-sandi2').value = 'KataSandiSalah'; tampil($('a-dek-out'), '', 'Kata sandi diganti. Klik Dekripsi untuk melihat hasilnya.'); };
+
+// Pengujian
+$('u-run').onclick = () => jalan($('u-run'), async () => {
+  tampil($('u-sum'), '', 'Menjalankan pengujian...');
+  const r = await api('/api/pengujian');
+  const n = r.hasil.filter((h) => h.lulus).length;
+  tampil($('u-sum'), n === r.hasil.length ? 'ok' : 'bad', `<strong>${n} dari ${r.hasil.length} pengujian lulus.</strong>`);
+  $('u-tab').innerHTML = '<table><tr><th>Kode</th><th>Kondisi</th><th>Skenario</th><th>Hasil</th><th>Catatan</th></tr>' +
+    r.hasil.map((h) => `<tr><td class="k">${h.kode}</td><td>${h.kondisi}</td><td>${esc(h.deskripsi)}</td>` +
+      `<td class="${h.lulus ? 'l' : 'g'}">${h.lulus ? 'LULUS' : 'GAGAL'}</td><td>${esc(h.catatan)}</td></tr>`).join('') + '</table>';
+});
+</script>
+</body>
+</html>
