@@ -1,0 +1,30 @@
+HASIL PENGUJIAN - Demo Enkripsi & Dekripsi Pesan (JavaScript)
+Waktu: 6/12/2026, 21.55.19
+(Demo pembelajaran, data sintetis)
+====================================================================================================
+T01 | NORMAL     | LULUS | Caesar: enkripsi lalu dekripsi
+      catatan: Sandi: Ilzvr qht 10 rpah ilyaltb kp rhtwbz buab...
+T02 | NORMAL     | LULUS | AES-GCM: enkripsi lalu dekripsi
+      catatan: Panjang token 172 karakter
+T03 | NORMAL     | LULUS | AES-GCM: karakter Unicode/emoji
+      catatan: Unicode utuh
+T04 | NORMAL     | LULUS | AES-GCM: dua enkripsi pesan sama berbeda hasil
+      catatan: Pesan & sandi sama -> token berbeda (salt+nonce acak)
+T05 | BERMASALAH | LULUS | Caesar: brute force tanpa kunci
+      catatan: Penyerang tanpa kunci menebak kunci=3 dari hanya 25 kemungkinan
+T06 | BERMASALAH | LULUS | Caesar: data diubah tidak terdeteksi
+      catatan: Dekripsi 'sukses' tanpa peringatan -> 'as kelomwww.'
+T07 | BERMASALAH | LULUS | Caesar: pola huruf bocor
+      catatan: Pola huruf berulang tetap terlihat (rawan analisis frekuensi)
+T08 | KONTROL    | LULUS | AES-GCM: kata sandi salah
+      catatan: Kata sandi salah ditolak
+T09 | KONTROL    | LULUS | AES-GCM: token dimodifikasi
+      catatan: Ubah 1 karakter token -> ditolak (integritas GCM)
+T10 | KONTROL    | LULUS | AES-GCM: token terpotong / format salah
+      catatan: Token terpotong/format salah ditolak
+T11 | KONTROL    | LULUS | AES-GCM: kata sandi kosong
+      catatan: Kata sandi kosong ditolak
+T12 | KONTROL    | LULUS | AES-GCM: tebak kata sandi (kamus kecil)
+      catatan: Tiap tebakan ~0 ms (600.000 iterasi PBKDF2); sandi lemah tetap bisa ditebak -> sandi harus kuat
+====================================================================================================
+Ringkasan: 12/12 pengujian LULUS
