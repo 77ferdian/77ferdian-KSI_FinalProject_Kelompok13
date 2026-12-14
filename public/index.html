@@ -6,16 +6,19 @@
 <title>Demo Enkripsi dan Dekripsi Pesan</title>
 <style>
 :root {
-  --bg: #EDF1F5;
+  --bg: #F3F6FA;
   --panel: #fff;
-  --ink: #16213A;
-  --muted: #55627A;
-  --line: #C9D2DE;
+  --ink: #17233B;
+  --muted: #5D6A7E;
+  --line: #D7DFE9;
   --weak: #B8322A;
   --weak-bg: #FBEAE8;
   --strong: #17734F;
   --strong-bg: #E5F4EC;
-  --accent: #2D4F9E;
+  --accent: #3156A3;
+  --focus: #7FA6F0;
+  --radius: 12px;
+  --shadow: 0 8px 24px rgb(23 35 59 / 6%);
   --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
 }
@@ -32,53 +35,90 @@ body {
 }
 
 main {
-  max-width: 860px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 28px 18px 60px;
+  padding: 40px 24px 64px;
 }
 
 h1 {
   margin: 0 0 4px;
-  font-size: 1.9rem;
+  font-size: clamp(1.7rem, 4vw, 2.15rem);
   line-height: 1.2;
-  letter-spacing: -.01em;
+  letter-spacing: -.035em;
 }
 
 .sub {
-  margin: 0 0 16px;
+  margin: 0 0 22px;
   color: var(--muted);
 }
 
 .warn {
-  margin-bottom: 20px;
-  padding: 10px 14px;
-  border: 1px solid #E4C25A;
-  border-radius: 8px;
-  background: #FFF4D6;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid #E9D28A;
+  border-radius: var(--radius);
+  background: #FFF8E5;
+  color: #59491E;
   font-size: .95rem;
+}
+
+.warn::before {
+  content: "!";
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #F0D98F;
+  color: #59491E;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.server-help[hidden] {
+  display: none;
+}
+
+.server-help code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgb(89 73 30 / 8%);
+  font-family: var(--mono);
+  font-size: .9em;
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: -1px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 nav button {
+  min-height: 44px;
   padding: 10px 16px;
   border: 1px solid var(--line);
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  background: #DDE4EC;
+  border-radius: 9px;
+  background: var(--panel);
   color: var(--ink);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+nav button:hover {
+  border-color: var(--accent);
 }
 
 nav button[aria-selected=true] {
-  background: var(--panel);
-  font-weight: 600;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 
 nav button .dot {
@@ -86,15 +126,22 @@ nav button .dot {
   width: 9px;
   height: 9px;
   margin-right: 8px;
+  border: 1px solid rgb(23 35 59 / 12%);
   border-radius: 50%;
+  vertical-align: 1px;
+}
+
+nav button[aria-selected=true] .dot {
+  border-color: rgb(255 255 255 / 70%);
 }
 
 section {
-  padding: 22px;
+  padding: 28px;
   border: 1px solid var(--line);
-  border-left-width: 6px;
-  border-radius: 0 8px 8px 8px;
+  border-left-width: 5px;
+  border-radius: var(--radius);
   background: var(--panel);
+  box-shadow: var(--shadow);
 }
 
 section.weak {
@@ -115,23 +162,24 @@ section[hidden] {
 
 h2 {
   margin: 0 0 4px;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 
 h3 {
-  margin: 22px 0 8px;
-  font-size: 1rem;
+  margin: 28px 0 10px;
+  font-size: 1.05rem;
 }
 
 p.note {
-  margin: 0 0 14px;
+  margin: 0 0 20px;
   color: var(--muted);
   font-size: .95rem;
 }
 
 label {
   display: block;
-  margin: 12px 0 4px;
+  margin: 16px 0 6px;
   font-size: .95rem;
   font-weight: 600;
 }
@@ -139,16 +187,17 @@ label {
 textarea,
 input {
   width: 100%;
-  padding: 9px 11px;
-  border: 1px solid #9AA7BA;
-  border-radius: 6px;
-  background: #fff;
+  padding: 11px 12px;
+  border: 1px solid #B9C4D2;
+  border-radius: 8px;
+  background: #FCFDFE;
   color: var(--ink);
   font: inherit;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 textarea {
-  min-height: 76px;
+  min-height: 96px;
   resize: vertical;
 }
 
@@ -159,25 +208,31 @@ textarea.mono,
 }
 
 input[type=number] {
-  width: 110px;
+  width: 128px;
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 button.act {
-  padding: 9px 16px;
+  min-height: 44px;
+  padding: 10px 16px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+button.act:hover:not(:disabled) {
+  filter: brightness(.94);
 }
 
 .weak button.act {
@@ -189,7 +244,15 @@ button.act {
 }
 
 button.alt {
-  border-color: #9AA7BA;
+  border-color: #B9C4D2;
+  background: #fff;
+  color: var(--ink);
+}
+
+.weak button.alt,
+.strong button.alt,
+.neutral button.alt {
+  border-color: #B9C4D2;
   background: #fff;
   color: var(--ink);
 }
@@ -197,8 +260,14 @@ button.alt {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #7FA6F0;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(49 86 163 / 12%);
 }
 
 button:disabled {
@@ -208,11 +277,11 @@ button:disabled {
 
 .out {
   min-height: 0;
-  margin-top: 14px;
-  padding: 11px 13px;
+  margin-top: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #F3F5F8;
+  border-radius: 8px;
+  background: #F5F7FA;
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -237,21 +306,32 @@ button:disabled {
 
 table {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 16px;
   border-collapse: collapse;
   font-size: .88rem;
 }
 
 th,
 td {
-  padding: 7px 8px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
 th {
-  background: #EEF2F7;
+  background: #F1F4F8;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+tbody tr:hover {
+  background: #F8FAFC;
+}
+
+#c-bf-out,
+#u-tab {
+  overflow-x: auto;
 }
 
 td.k {
@@ -272,16 +352,16 @@ td.k {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 12px;
   font-family: var(--mono);
   font-size: .78rem;
 }
 
 .parts span {
-  padding: 5px 8px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 5px;
-  background: #EEF2F7;
+  border-radius: 8px;
+  background: #F5F7FA;
   word-break: break-all;
 }
 
@@ -293,13 +373,30 @@ td.k {
   font-weight: 600;
 }
 
-@media (max-width: 520px) {
-  h1 {
-    font-size: 1.5rem;
+@media (max-width: 600px) {
+  main {
+    padding: 28px 16px 48px;
   }
 
   section {
-    padding: 16px;
+    padding: 20px;
+  }
+
+  nav button {
+    flex: 1 1 auto;
+  }
+
+  h1 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
   }
 }
 </style>
@@ -309,6 +406,9 @@ td.k {
   <h1>Demo Enkripsi dan Dekripsi Pesan</h1>
   <p class="sub">Final Project KSI &ndash; membandingkan sandi Caesar (lemah) dengan AES-256-GCM (modern).</p>
   <div class="warn"><strong>Hanya untuk belajar.</strong> Demo ini bukan untuk mengamankan data penting. Gunakan pesan dan kata sandi contoh, bukan data pribadi atau akun asli.</div>
+  <div class="warn server-help" id="server-help" role="alert" hidden>
+    <span><strong>Halaman dibuka langsung dari file.</strong> Fitur enkripsi dan pengujian membutuhkan server. Jalankan <code>node server.js</code> dari folder proyek, lalu buka <code>http://localhost:3000</code>.</span>
+  </div>
 
   <nav role="tablist">
     <button role="tab" aria-selected="true" data-tab="caesar"><span class="dot" style="background:var(--weak)"></span>Caesar (lemah)</button>
@@ -376,9 +476,19 @@ async function api(url, body) {
 function tampil(el, cls, html) { el.className = 'out ' + cls; el.innerHTML = html; }
 async function jalan(btn, fn) {
   btn.disabled = true;
-  try { await fn(); } catch (e) { alert('Server tidak dapat dihubungi. Pastikan "node server.js" masih berjalan.'); }
-  btn.disabled = false;
+  try {
+    await fn();
+  } catch (e) {
+    const message = location.protocol === 'file:'
+      ? 'Halaman dibuka langsung dari file. Jalankan "node server.js" di folder proyek, lalu buka http://localhost:3000.'
+      : 'Server tidak dapat dihubungi. Pastikan "node server.js" masih berjalan, lalu buka http://localhost:3000.';
+    alert(message);
+  } finally {
+    btn.disabled = false;
+  }
 }
+
+if (location.protocol === 'file:') $('server-help').hidden = false;
 
 // Tab
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
